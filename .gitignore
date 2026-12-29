@@ -1,0 +1,13 @@
+# 本机及测试生成内容
+.DS_Store
+node_modules/
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+/.local/
+/artifacts/
+/dist/
+/test-results/
+/playwright-report/
