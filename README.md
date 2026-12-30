@@ -1,24 +1,24 @@
 # AI Agent 界面一致性（Agent UX Consistency）
 
-Agent UX Consistency 帮助产品、设计、开发和验收人员用同一组场景核对需求、确认稿与实际界面。它提供一份全局验证规范、三个可独立调用的 [Skill](skills/) 和一套本地视觉抽查工具。可以直接阅读文档，也可以把 Skill 安装到 Codex 和 Claude Code 的技能目录。
+Agent UX Consistency 为 Codex、Claude Code 等 AI Agent 提供三项 [Skills（专项技能）](skills/)、一套 [Rules（全局规则）](rules/agent-verification-integrity.md) 和[本地视觉对比工具](skills/frontend-ux-verification/references/automation.md)。团队可以用同一组用户场景核对需求与 UX 设计、按确认稿实现界面，并在独立验收时明确报告哪些检查失败、哪些尚未执行。
 
 [快速上手](#快速上手quick-start) · [验证规范](rules/agent-verification-integrity.md) · [通用方法](docs/ux-consistency-guidelines.md) · [交接契约](skills/frontend-ux-verification/references/ux-consistency-contract.md) · [评估与路线图](docs/plans/2026-12-29-project-review-and-roadmap.md)
 
 ## 277 项自动化测试通过，首屏却看不到表单（Case Study）
 
-在一个预售订单系统中，AI Agent 实现了下单流程。测试检查了用户能否打开图书详情、搜索目录、放大海报，却没检查这三个入口在手机上是否仍排在同一行。
+在一个预售订单系统中，AI Agent 实现了下单流程。测试验证了用户能打开图书详情、搜索目录、放大海报，却没发现**原本排在同一行的三个入口变成了两行按钮**。
 
-**左边是原 UX 设计样例，右边是 AI Agent 的初次实现。** 同样是 393 × 852 的视口，左边已经可以选择数量和领取方式，右边还看不到预订表单。
+左边是原 UX 设计样例，右边是 AI Agent 的初次实现。同样是 393 × 852 的视口，左边已经可以选择数量和领取方式，**右边还看不到预订表单**。
 
 ![左侧设计将三个入口排成一行，首屏露出预订表单。右侧实现的按钮换成两行，固定底栏占据近三成屏幕。](docs/assets/case-study/ai-vs-ux-overview.webp)
 
-原样例的页头约 122 px，固定底栏约 71 px。右侧复现时，页头约 228 px，底栏约 249 px。用户要向下滚动，才能开始填写订单。
+原样例的页头约 122 px，固定底栏约 71 px。右侧复现时，**页头增高到约 228 px，固定底栏增高到约 249 px**。用户要向下滚动，才能开始填写订单。
 
 > 两张图中的“当前实现”均指整改前的版本。右侧用 20 px 根字号复现用户反馈中的换行，用户当时的浏览器设置未知。默认字号下也有偏差。上述读数用于解释布局变化，不能作为同条件像素回归结果。
 
-**[查看表单对比图（WebP，400 KiB）](docs/assets/case-study/ai-vs-ux-form.webp)**
+![左侧设计中领取方式用卡片选择，标签和输入框同行。右侧实现使用单选框，标签和输入框上下排列。](docs/assets/case-study/ai-vs-ux-form.webp)
 
-左侧用两张可选卡片表示领取方式，标签和输入区域排在同一行。右侧改用了默认单选框，每个标签又单独占了一行。
+左侧用两张可选卡片表示领取方式，标签和输入区域排在同一行。右侧**改用了默认单选框，每个标签又单独占了一行**。
 
 原 UX 样例用一个输入框简化了地址填写。正式业务需要地区联动和独立的详细地址。团队先补齐设计，确认后再整改页面，保留了这些必要字段。
 
@@ -28,10 +28,10 @@ Agent UX Consistency 帮助产品、设计、开发和验收人员用同一组�
 | --- | --- |
 | 自动化测试、类型检查、生产构建 | 277 项测试全部通过，类型检查和构建通过 |
 | 主要业务流程 | 在桌面 Chrome 和 Edge 中演练了下单、核款、交付和导出等操作 |
-| 首屏、表单、固定底栏及各弹层 | 缺少逐项对照设计的证据 |
-| 整体验收 | 未通过。付款状态的配色和图标已有明确缺陷 |
+| 首屏、表单、固定底栏及各弹层 | **缺少逐项对照设计的证据** |
+| 整体验收 | **未通过**。付款状态的配色和图标已有明确缺陷 |
 
-用户确认主体整改结果后，又发现图书详情、目录、海报和封面 4 个弹层需要返工。后来，后台的回归报告显示 107 组截图通过，用户切回页面时仍偶尔看到登录检查页闪现。
+用户确认主体整改结果后，又发现图书详情、目录、海报和封面 **4 个弹层需要返工**。后来，后台的回归报告显示 107 组截图通过，用户切回页面时仍偶尔看到**登录检查页闪现**。
 
 因此，三个 Skill 按场景交接。设计时列出每个入口和返回路径，开发时对照确认稿自检，验收时独立检查实际画面、操作过程和数据结果。[阅读完整复盘，查看 11 类返工案例及预防措施](docs/ux-consistency-case-review.md)。
 
@@ -41,11 +41,11 @@ Agent UX Consistency 帮助产品、设计、开发和验收人员用同一组�
 
 假设确认稿规定，用户编辑资料时可以打开帮助。关闭帮助后应回到编辑页，保留未保存的草稿，焦点回到帮助按钮。
 
-| 阶段 | 选择 Skill | 用这条场景做什么 |
-| --- | --- | --- |
-| 核对需求与设计 | [ux-design-consistency](skills/ux-design-consistency/SKILL.md) | 给这条路径编号 `S01`。确认从详情页进入帮助时是否要回到详情页，另建 `S02` |
-| 实现与自检 | [frontend-ux-implementation](skills/frontend-ux-implementation/SKILL.md) | 两个入口的返回规则均获确认后，按确认稿实现。实际输入草稿，逐个打开、关闭和重开，记录界面与数据变化 |
-| 独立验收 | [frontend-ux-verification](skills/frontend-ux-verification/SKILL.md) | 从需求和确认稿重建应验清单，核实运行版本，再独立操作两个入口 |
+| 阶段 | 何时使用 | 选择 Skill | 用这条场景做什么 |
+| --- | --- | --- | --- |
+| 核对需求与设计 | 评审新原型时，或需求变更后检查设计有无遗漏时 | [ux-design-consistency](skills/ux-design-consistency/SKILL.md) | 给这条路径编号 `S01`。确认从详情页进入帮助时是否要回到详情页，另建 `S02` |
+| 实现与自检 | 按确认稿开发页面，或修复底栏遮挡时 | [frontend-ux-implementation](skills/frontend-ux-implementation/SKILL.md) | 两个入口的返回规则均获确认后，按确认稿实现。实际输入草稿，逐个打开、关闭和重开，记录界面与数据变化 |
+| 独立验收 | 交付前核对实际页面，或修复后复查原问题时 | [frontend-ux-verification](skills/frontend-ux-verification/SKILL.md) | 从需求和确认稿重建应验清单，核实运行版本，再独立操作两个入口 |
 
 可以把下面的请求交给负责验收的 Agent，并附上项目中对应的需求、确认稿和运行入口。
 
@@ -94,7 +94,7 @@ node scripts/link-skills.mjs check
 
 > 开发、测试、评审和交付前，先阅读并遵循 `<repo-root>/rules/agent-verification-integrity.md`。验证结论不得超出实际执行范围和可复核证据的证明范围。
 
-在新会话中请 Agent 指出读到的规范路径，并解释“一个必验项失败，另一个必验项缺证”时怎样汇总。正确结果应保留失败和缺证，整体判为 `FAIL`。旧文档中的 `~/.codex/agent-verification-integrity.md` 是原环境的兼容入口，新安装无需创建。
+在新会话中请 Agent 指出读到的规范路径，并解释“一个必验项失败，另一个必验项缺证”时怎样汇总。正确结果应保留失败和缺证，整体判为 `FAIL`。
 
 ### 更新和解除（Update and Unlink）
 
